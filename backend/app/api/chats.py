@@ -12,7 +12,7 @@ from app.agents.support import (
 from app.api.deps import get_current_user_optional
 from app.db.models import Chat as ChatModel
 from app.dtos import Chat as ChatDto
-from app.dtos import Message
+from app.dtos import CreateChatRequest, Message
 
 router = APIRouter(prefix="/chats", tags=["chats"])
 
@@ -42,11 +42,11 @@ def get_chat_messages(session_id: uuid.UUID):
 
 @router.post("/", response_model=ChatDto)
 def create_chat(
-    title: str,
+    payload: CreateChatRequest,
     user_id: uuid.UUID | None = Depends(get_current_user_optional),  # noqa: B008
 ):
     try:
-        new_chat = create_chat_session(title=title, user_id=user_id)
+        new_chat = create_chat_session(title=payload.title, user_id=user_id)
         return new_chat
     except APIError as e:
         raise HTTPException(status_code=500, detail=str(e))

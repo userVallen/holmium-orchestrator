@@ -27,6 +27,10 @@ class ChatResponse(BaseModel):
     agent_response: str
 
 
+class CreateChatRequest(BaseModel):
+    title: str
+
+
 class Chat(BaseModel):
     id: UUID
     user_id: UUID | None = None
