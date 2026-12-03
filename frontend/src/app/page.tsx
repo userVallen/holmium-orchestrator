@@ -15,6 +15,8 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { LogInDialog } from "@/components/login-dialog";
+import { SignUpDialog } from "@/components/signup-dialog";
 
 export default function Home() {
   const [loading, setLoading] = useState(false);
@@ -65,7 +67,13 @@ export default function Home() {
     <SidebarProvider>
       <ChatSidebar />
       <SidebarInset>
-        <SidebarTrigger />
+        <div className="flex justify-between">
+          <SidebarTrigger />
+          <div className="flex sticky self-end gap-3 mx-3 my-2">
+            <LogInDialog />
+            <SignUpDialog />
+          </div>
+        </div>
 
         <main className="flex flex-1 w-full max-h-screen flex-col items-center justify-between font-primary bg-white dark:bg-black">
           <div
