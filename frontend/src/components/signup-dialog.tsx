@@ -50,6 +50,7 @@ export function SignUpDialog({
     }
 
     form.reset();
+    onOpenChange(false);
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
