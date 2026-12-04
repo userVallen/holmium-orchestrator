@@ -21,6 +21,8 @@ import { SignUpDialog } from "@/components/signup-dialog";
 export default function Home() {
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [signUpOpen, setSignUpOpen] = useState(false);
+  const [logInOpen, setLogInOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -63,6 +65,11 @@ export default function Home() {
     }
   };
 
+  const handleSwitchToLogin = () => {
+    setSignUpOpen(false);
+    setLogInOpen(true);
+  };
+
   return (
     <SidebarProvider>
       <ChatSidebar />
@@ -70,8 +77,12 @@ export default function Home() {
         <div className="flex justify-between">
           <SidebarTrigger />
           <div className="flex sticky self-end gap-3 mx-3 my-2">
-            <LogInDialog />
-            <SignUpDialog />
+            <LogInDialog open={logInOpen} onOpenChange={setLogInOpen} />
+            <SignUpDialog
+              open={signUpOpen}
+              onOpenChange={setSignUpOpen}
+              onSwitchToLogin={handleSwitchToLogin}
+            />
           </div>
         </div>
 

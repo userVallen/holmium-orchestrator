@@ -1,3 +1,16 @@
+"use client";
+
+import { useForm } from "react-hook-form";
+
+import signUp from "@/lib/services/signup";
+
+import { SignupDialogProps } from "@/types/auth";
+
+import { SignUpForm, signUpSchema } from "@/schema/signup";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import AuthField from "@/components/auth-field";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -9,16 +22,46 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Field, FieldGroup } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FieldGroup } from "@/components/ui/field";
 
-export function SignUpDialog() {
+export function SignUpDialog({
+  open,
+  onOpenChange,
+  onSwitchToLogin,
+}: SignupDialogProps) {
+  const form = useForm<SignUpForm>({ resolver: zodResolver(signUpSchema) });
+
+  const onSubmit = async (input: SignUpForm) => {
+    form.clearErrors("root");
+
+    const error = await signUp(input);
+
+    if (error) {
+      if (
+        error.code === "email_exists" ||
+        error.code === "user_already_exists"
+      ) {
+        form.setError("root", { type: "user_already_exists" });
+      } else {
+        form.setError("root", { message: error.message });
+      }
+      console.log(error.code);
+      return;
+    }
+
+    form.reset();
+  };
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    onOpenChange(nextOpen);
+    if (!nextOpen) form.reset();
+  };
+
   return (
-    <Dialog>
-      <form>
-        <DialogTrigger render={<Button variant="outline">Sign Up</Button>} />
-        <DialogContent className="sm:max-w-sm">
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger render={<Button variant="outline">Sign Up</Button>} />
+      <DialogContent className="sm:max-w-sm">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <DialogHeader>
             <DialogTitle>Sign up</DialogTitle>
             <DialogDescription>
@@ -26,25 +69,43 @@ export function SignUpDialog() {
             </DialogDescription>
           </DialogHeader>
           <FieldGroup>
-            <Field>
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" />
-            </Field>
-            <Field>
-              <Label htmlFor="name">Name</Label>
-              <Input id="name" name="name" />
-            </Field>
-            <Field>
-              <Label htmlFor="password">Password</Label>
-              <Input id="password" name="password" />
-            </Field>
+            <AuthField fieldName="email" form={form} isRequired={true} />
+            <AuthField fieldName="name" form={form} isRequired={false} />
+            <AuthField fieldName="password" form={form} isRequired={true} />
           </FieldGroup>
+
+          {form.formState.errors.root?.type === "user_already_exists" && (
+            <p>
+              An account with this email already exists. If this is you, please{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  form.reset();
+                  onOpenChange(false);
+                  onSwitchToLogin();
+                }}
+                className="underline font-bold cursor-pointer"
+              >
+                log in
+              </button>
+              .
+            </p>
+          )}
+
+          {form.formState.errors.root?.message && (
+            <p className="text-destructive">
+              {form.formState.errors.root.message}
+            </p>
+          )}
+
           <DialogFooter>
             <DialogClose render={<Button variant="outline">Cancel</Button>} />
-            <Button type="submit">Sign up</Button>
+            <Button type="submit" disabled={form.formState.isSubmitting}>
+              {form.formState.isSubmitting ? "Signing up..." : "Sign up"}
+            </Button>
           </DialogFooter>
-        </DialogContent>
-      </form>
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }
