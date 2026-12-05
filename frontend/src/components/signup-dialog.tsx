@@ -23,6 +23,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
+import { toast } from "@/components/ui/toast";
 
 export function SignUpDialog({
   open,
@@ -48,6 +49,11 @@ export function SignUpDialog({
       console.log(error.code);
       return;
     }
+
+    toast.add({
+      type: "success",
+      description: "Account successfully created.",
+    });
 
     form.reset();
     onOpenChange(false);

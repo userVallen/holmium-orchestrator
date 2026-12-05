@@ -23,6 +23,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
+import { toast } from "./ui/toast";
 
 export function LogInDialog({ open, onOpenChange }: LoginDialogProps) {
   const form = useForm<LogInForm>({ resolver: zodResolver(logInSchema) });
@@ -44,6 +45,11 @@ export function LogInDialog({ open, onOpenChange }: LoginDialogProps) {
       console.error(error.code);
       return;
     }
+
+    toast.add({
+      type: "success",
+      description: "Login successful.",
+    });
 
     form.reset();
     onOpenChange(false);
