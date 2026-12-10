@@ -1,8 +1,9 @@
 import { Chat } from "./chat";
 
-export interface User {
+export type User = {
   id: string;
-  name: string;
   email: string;
-  chats: Chat[];
-}
+  name: string | null;
+  displayName: string;
+  chats?: Chat[] | null;
+};

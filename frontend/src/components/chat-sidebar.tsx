@@ -1,3 +1,7 @@
+"use client";
+
+import { useAuth } from "@/context/auth-context";
+
 import {
   Sidebar,
   SidebarHeader,
@@ -24,6 +28,8 @@ const dummyChats = [
 ];
 
 export function ChatSidebar() {
+  const { user, isLoading, isGuest } = useAuth();
+
   return (
     <Sidebar>
       <SidebarHeader className="text-xl font-bold px-4 pt-4">
@@ -66,7 +72,8 @@ export function ChatSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton>
-              <User2 /> Username
+              <User2 />{" "}
+              {isLoading ? "Loading..." : isGuest ? "Guest" : user?.displayName}
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

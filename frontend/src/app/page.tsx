@@ -2,21 +2,24 @@
 
 import { useState, useRef, useEffect } from "react";
 
+import { useAuth } from "@/context/auth-context";
+
 import { runAgent } from "@/lib/api";
 import { createMessage } from "@/lib/chat";
 
 import { Message, AgentError } from "@/types/agent";
 
-import { InputArea } from "@/components/input-area";
-import { ChatArea } from "@/components/chat-area";
-import { ChatSidebar } from "@/components/chat-sidebar";
 import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { InputArea } from "@/components/input-area";
+import { ChatArea } from "@/components/chat-area";
+import { ChatSidebar } from "@/components/chat-sidebar";
 import { LogInDialog } from "@/components/login-dialog";
 import { SignUpDialog } from "@/components/signup-dialog";
+import { LogOutButton } from "@/components/logout-button";
 
 export default function Home() {
   const [loading, setLoading] = useState(false);
@@ -24,6 +27,8 @@ export default function Home() {
   const [signUpOpen, setSignUpOpen] = useState(false);
   const [logInOpen, setLogInOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const { user, isLoading, isGuest } = useAuth();
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -77,12 +82,18 @@ export default function Home() {
         <div className="flex justify-between">
           <SidebarTrigger />
           <div className="flex sticky self-end gap-3 mx-3 my-2">
-            <LogInDialog open={logInOpen} onOpenChange={setLogInOpen} />
-            <SignUpDialog
-              open={signUpOpen}
-              onOpenChange={setSignUpOpen}
-              onSwitchToLogin={handleSwitchToLogin}
-            />
+            {!user || isGuest ? (
+              <>
+                <LogInDialog open={logInOpen} onOpenChange={setLogInOpen} />
+                <SignUpDialog
+                  open={signUpOpen}
+                  onOpenChange={setSignUpOpen}
+                  onSwitchToLogin={handleSwitchToLogin}
+                />
+              </>
+            ) : (
+              <LogOutButton />
+            )}
           </div>
         </div>
 
