@@ -3,6 +3,7 @@
 import {
   createContext,
   ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -20,8 +21,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const supabase = useMemo(() => createClient(), []);
+
   useEffect(() => {
-    const supabase = createClient();
     let active = true;
 
     const syncUser = async (
@@ -84,15 +86,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [supabase.auth]);
+
+  const logOut = useCallback(async () => {
+    const error = await supabase.auth.signOut();
+    if (error) throw error;
+
+    setUser(null);
+    setIsLoading(false);
+  }, [supabase.auth]);
 
   const value = useMemo(
     () => ({
       user,
       isLoading,
       isGuest: !isLoading && user === null,
+      logOut,
     }),
-    [user, isLoading],
+    [user, isLoading, logOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

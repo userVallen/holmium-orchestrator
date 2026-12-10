@@ -17,4 +17,5 @@ export type AuthContextValue = {
   user: User | null;
   isLoading: boolean;
   isGuest: boolean;
+  logOut: () => Promise<void>;
 };

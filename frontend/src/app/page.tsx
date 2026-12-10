@@ -28,7 +28,7 @@ export default function Home() {
   const [logInOpen, setLogInOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const { user, isLoading, isGuest } = useAuth();
+  const { user, isLoading, isGuest, logOut } = useAuth();
 
   useEffect(() => {
     if (scrollRef.current) {
