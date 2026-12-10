@@ -16,9 +16,7 @@ export function LogOutButton() {
     try {
       await logOut();
     } catch (error) {
-      if (error instanceof Error) {
-        console.error("Failed to sign out: ", error);
-      }
+      console.error("Failed to sign out: ", error);
     } finally {
       setIsLoggingOut(false);
     }

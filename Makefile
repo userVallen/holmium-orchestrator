@@ -76,7 +76,7 @@ test-backend:
 
 test-frontend:
 	@echo "[ $(TIMESTAMP)] Running frontend tests..."
-	@cd frontend && pnpm test --watchAll=false
+	@cd frontend && npx vitest run
 	@echo "[ $(TIMESTAMP)] Frontend tests complete. ✅"
 
 # Vetting

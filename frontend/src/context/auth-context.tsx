@@ -89,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [supabase.auth]);
 
   const logOut = useCallback(async () => {
-    const error = await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
     if (error) throw error;
 
     setUser(null);
