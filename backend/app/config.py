@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     database_url_async: str
     database_url_sync: str
     supabase_jwt_secret: str
+    jwks_url: str
 
     model_config = SettingsConfigDict(
         env_file=ENV_FILE, env_file_encoding="utf-8", extra="ignore"

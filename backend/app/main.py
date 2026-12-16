@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.agent import router as agent_router
 from app.api.chats import router as chats_router
+from app.api.user import router as user_router
 from app.database import engine
 
 
@@ -26,3 +27,4 @@ app.add_middleware(
 
 app.include_router(agent_router, prefix="/api")
 app.include_router(chats_router, prefix="/api")
+app.include_router(user_router, prefix="/api")
