@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "@/context/auth-context";
 
-import { runAgent } from "@/lib/api";
+import { createChat, fetchChats, runAgent } from "@/lib/api";
 import { createMessage } from "@/lib/chat";
 
 import { Message, AgentError } from "@/types/agent";
@@ -26,6 +27,7 @@ export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [signUpOpen, setSignUpOpen] = useState(false);
   const [logInOpen, setLogInOpen] = useState(false);
+  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const { user, isGuest } = useAuth();
@@ -36,7 +38,37 @@ export default function Home() {
     }
   }, [messages, loading]);
 
-  const handleRunAgent = async (prompt: string) => {
+  const queryClient = useQueryClient();
+
+  const createChatMutation = useMutation({
+    mutationFn: (title: string) => createChat(title),
+    onSuccess: (newChat) => {
+      queryClient.invalidateQueries({ queryKey: ["chats", user?.id] });
+      setSelectedChatId(newChat.id);
+    },
+    onError: (err) => console.error("Error creating chat: ", err),
+  });
+
+  const {
+    data: chats = [],
+    isPending,
+    isError,
+  } = useQuery({
+    queryKey: ["chats", user?.id],
+    queryFn: () => fetchChats(user?.id ? user?.id : null),
+    enabled: Boolean(user?.id),
+  });
+
+  const handleSendMessage = async (prompt: string, chatId: string | null) => {
+    if (!chatId && !isGuest) {
+      const newChat = await createChatMutation.mutateAsync("New Chat");
+      chatId = newChat.id;
+    }
+
+    await handleRunAgent(prompt, chatId);
+  };
+
+  const handleRunAgent = async (prompt: string, chatId: string | null) => {
     if (!prompt.trim() || loading) return;
 
     const userMessage: Message = createMessage({
@@ -75,9 +107,20 @@ export default function Home() {
     setLogInOpen(true);
   };
 
+  const handleSelectChat = (chatId: string | null) => {
+    setSelectedChatId(chatId);
+  };
+
   return (
     <SidebarProvider>
-      <ChatSidebar />
+      <ChatSidebar
+        userId={user?.id}
+        chats={chats}
+        isPending={isPending}
+        isError={isError}
+        selectedChatId={selectedChatId}
+        handleSelectChat={handleSelectChat}
+      />
       <SidebarInset>
         <div className="flex justify-between">
           <SidebarTrigger />
@@ -101,17 +144,21 @@ export default function Home() {
           <div
             className={`flex flex-col w-full items-center text-center pb-8 ${messages.length === 0 ? `absolute top-60 gap-8 h-auto` : `h-screen justify-between`}`}
           >
-            {messages.length === 0 && (
+            {selectedChatId === null && (
               <h1 className="max-w-xs text-6xl font-heading font-bold leading-10 text-black dark:text-zinc-50">
                 Holmium
               </h1>
             )}
 
-            {messages.length > 0 && (
+            {selectedChatId !== null && (
               <ChatArea messages={messages} loading={loading} />
             )}
 
-            <InputArea onSubmit={handleRunAgent} loading={loading} />
+            <InputArea
+              onSubmit={handleSendMessage}
+              chatId={user?.id ?? null}
+              loading={loading}
+            />
           </div>
         </main>
       </SidebarInset>

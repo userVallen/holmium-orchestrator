@@ -6,18 +6,19 @@ import { Textarea } from "./ui/textarea";
 import { ArrowUp } from "lucide-react";
 
 interface InputAreaProps {
-  onSubmit: (prompt: string) => void;
+  onSubmit: (prompt: string, chatId: string | null) => void;
+  chatId: string | null;
   loading: boolean;
 }
 
-export function InputArea({ onSubmit, loading }: InputAreaProps) {
+export function InputArea({ onSubmit, chatId, loading }: InputAreaProps) {
   const [prompt, setPrompt] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!prompt.trim() || loading) return;
-    onSubmit(prompt);
+    onSubmit(prompt, chatId);
     setPrompt("");
   };
 

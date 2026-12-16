@@ -17,8 +17,11 @@ from app.dtos import CreateChatRequest, Message
 router = APIRouter(prefix="/chats", tags=["chats"])
 
 
-@router.get("/")
-def get_user_chats(user_id: uuid.UUID):
+@router.get("/", response_model=list[ChatDto])
+def get_user_chats(user_id: uuid.UUID | None = Depends(get_current_user_optional)):  # noqa: B008
+    if user_id is None:
+        return []
+
     try:
         chats = fetch_chats(user_id)
         return chats
